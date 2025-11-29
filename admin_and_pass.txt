@@ -1,0 +1,2 @@
+admin name : y
+damin pass : y

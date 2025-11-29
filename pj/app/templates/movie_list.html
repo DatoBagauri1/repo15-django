@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Django ORM Query შედეგები - ქართული</title>
+    <style>
+        :root {
+            --light-bg: #ffffff;
+            --primary-bg: #f7f9fc;
+            --accent-blue: #007bff;
+            --accent-green: #28a745;
+            --text-dark: #343a40;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: 'BPG Glaho', Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent-blue);
+            margin-bottom: 50px;
+            font-weight: 700;
+            border-bottom: 3px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        
+        /* --- Query Sections --- */
+        .lookup-category {
+            margin-bottom: 40px;
+        }
+
+        .category-title {
+            font-size: 1.8em;
+            color: var(--text-dark);
+            border-left: 5px solid var(--accent-green);
+            padding-left: 15px;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .query-section {
+            background-color: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+        
+        .query-section:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h3 {
+            font-size: 1.25em;
+            color: var(--accent-blue);
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        /* --- Results Styling --- */
+        .query-result {
+            padding: 10px 0;
+        }
+
+        .item {
+            padding: 8px 0;
+            border-bottom: 1px dotted var(--border-color);
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item strong {
+            color: var(--text-dark);
+            display: inline-block;
+            min-width: 100px;
+            font-weight: 600;
+        }
+        
+        /* Special styles for query output */
+        .output-data {
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+        .output-rating {
+            color: #dc3545; /* Red for low rating */
+        }
+        .output-score {
+            color: #ffc107; /* Yellow for high score */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📊 Django ORM Lookups - Query შედეგების ჩვენება</h1>
+        
+        <div class="lookup-category">
+            <h2 class="category-title">🔍 ტექსტური ძიებები (TEXT LOOKUPS)</h2>
+
+            <div class="query-section">
+                <h3>1. exact (ზუსტი დამთხვევა)</h3>
+                <div class="description">იპოვეთ ფილმი ზუსტად მითითებული სათაურით. (Context: `movie_exact`)</div>
+                <div class="query-result">
+                    {% for movie in movie_exact %}
+                        <div class="item">
+                            <strong>სათაური:</strong> <span class="output-data">{{ movie.title }}</span>
+                            <strong>ჟანრი:</strong> <span>{{ movie.genre }}</span>
+                            <strong>ხანგრძ.:</strong> <span>{{ movie.duration_minutes }} წთ</span>
+                            <strong>რეიტინგი:</strong> <span>{{ movie.rating }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა ფილმი ზუსტი სათაურით.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="query-section">
+                <h3>2. contains (ნაწყვეტის შემცველი)</h3>
+                <div class="description">იპოვეთ მაყურებლები, რომელთა გვარი შეიცავს კონკრეტულ ნაწყვეტს. (Context: `viewers_contains_lastname`)</div>
+                <div class="query-result">
+                    {% for viewer in viewers_contains_lastname %}
+                        <div class="item">
+                            <strong>სრული სახელი:</strong> <span class="output-data">{{ viewer.first_name }} {{ viewer.last_name }}</span>
+                            <strong>Email:</strong> <span>{{ viewer.email }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა მაყურებლები მითითებული გვარის ნაწყვეტით.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="query-section">
+                <h3>3. startswith (იწყება სიტყვით)</h3>
+                <div class="description">იპოვეთ ფილმები, რომელთა ჟანრი იწყება კონკრეტული სიტყვით. (Context: `genre_starts`)</div>
+                <div class="query-result">
+                    {% for movie in genre_starts %}
+                        <div class="item">
+                            <strong>სათაური:</strong> <span class="output-data">{{ movie.title }}</span>
+                            <span>({{ movie.genre }})</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა ფილმები მითითებული ჟანრის დასაწყისით.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="query-section">
+                <h3>4. endswith (მთავრდება დომენით)</h3>
+                <div class="description">იპოვეთ მაყურებლები, რომელთა email მთავრდება მითითებული დომენით. (Context: `email_ends`)</div>
+                <div class="query-result">
+                    {% for viewer in email_ends %}
+                        <div class="item">
+                            <strong>სრული სახელი:</strong> <span>{{ viewer.first_name }} {{ viewer.last_name }}</span>
+                            <strong>Email:</strong> <span class="output-data">{{ viewer.email }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა მაყურებლები მითითებული დომენით.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="lookup-category">
+            <h2 class="category-title">🔢 რიცხვითი ძიებები (NUMBER LOOKUPS)</h2>
+
+            <div class="query-section">
+                <h3>5. gt (Greater Than - მეტია)</h3>
+                <div class="description">იპოვეთ ფილმები, რომელთა ხანგრძლივობა უფრო დიდია 120 წუთზე. (Context: `long_movies`)</div>
+                <div class="query-result">
+                    {% for movie in long_movies %}
+                        <div class="item">
+                            <strong>სათაური:</strong> <span>{{ movie.title }}</span>
+                            <strong>ხანგრძლივობა:</strong> <span class="output-data">{{ movie.duration_minutes }} წთ</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა ფილმები 120 წუთზე მეტი ხანგრძლივობით.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="query-section">
+                <h3>6. gte (Greater Than or Equal - მეტია ან ტოლია)</h3>
+                <div class="description">იპოვეთ მიმოხილვები, რომელთა score მეტია ან ტოლია 8-ის. (Context: `high_score_reviews`)</div>
+                <div class="query-result">
+                    {% for review in high_score_reviews %}
+                        <div class="item">
+                            <strong>ფილმი:</strong> <span>{{ review.movie.title }}</span>
+                            <strong>მაყურებელი:</strong> <span>{{ review.viewer.first_name }} {{ review.viewer.last_name }}</span>
+                            <strong>ქულა:</strong> <span class="output-score">{{ review.score }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა მიმოხილვები ქულით 8 ან მეტი.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="query-section">
+                <h3>7. lt (Less Than - ნაკლებია)</h3>
+                <div class="description">იპოვეთ ფილმები, რომელთა rating ნაკლებია 5-ზე. (Context: `low_rating_movies`)</div>
+                <div class="query-result">
+                    {% for movie in low_rating_movies %}
+                        <div class="item">
+                            <strong>სათაური:</strong> <span>{{ movie.title }}</span>
+                            <strong>რეიტინგი:</strong> <span class="output-rating">{{ movie.rating }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა ფილმები 5.0-ზე ნაკლები რეიტინგით.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="query-section">
+                <h3>8. lte (Less Than or Equal - ნაკლებია ან ტოლია)</h3>
+                <div class="description">იპოვეთ მაყურებლები, რომელთა ასაკი ნაკლებია ან ტოლია 18-ზე. (Context: `young_viewers`)</div>
+                <div class="query-result">
+                    {% for viewer in young_viewers %}
+                        <div class="item">
+                            <strong>სახელი:</strong> <span class="output-data">{{ viewer.first_name }} {{ viewer.last_name }}</span>
+                            <strong>ასაკი:</strong> <span>{{ viewer.age }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა მაყურებლები 18 წლის ან უმცროსი.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="query-section">
+                <h3>9. range (დიაპაზონი)</h3>
+                <div class="description">იპოვეთ ფილმები, რომელთა ხანგრძლივობა არის 90–150 წუთის ფარგლებში. (Context: `medium_length_movies`)</div>
+                <div class="query-result">
+                    {% for movie in medium_length_movies %}
+                        <div class="item">
+                            <strong>სათაური:</strong> <span>{{ movie.title }}</span>
+                            <strong>ხანგრძლივობა:</strong> <span class="output-data">{{ movie.duration_minutes }} წთ</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა ფილმები 90-150 წუთის დიაპაზონში.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="lookup-category">
+            <h2 class="category-title">⚙️ სხვა ძიებები (OTHER LOOKUPS)</h2>
+
+            <div class="query-section">
+                <h3>10. in (სიაში შემავალი)</h3>
+                <div class="description">იპოვეთ ფილმები, რომელთა ID შედის კონკრეტულ სიაში. (Context: `movies_in_list_by_id`)</div>
+                <div class="query-result">
+                    {% for movie in movies_in_list_by_id %}
+                        <div class="item">
+                            <strong>ID {{ movie.id }}:</strong> <span class="output-data">{{ movie.title }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა ფილმები მითითებული ID-ებით.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="query-section">
+                <h3>11. isnull (არ არის მითითებული)</h3>
+                <div class="description">იპოვეთ მიმოხილვები, სადაც viewer არ არის მითითებული. (Context: `reviews_without_viewer`)</div>
+                <div class="query-result">
+                    {% for review in reviews_without_viewer %}
+                        <div class="item">
+                            <strong>ფილმი:</strong> <span>{{ review.movie.title }}</span>
+                            <strong>ქულა:</strong> <span class="output-data">{{ review.score }}</span>
+                            <strong>მაყურებელი:</strong> <span style="color: #dc3545;">[NULL]</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">→ ვერ მოიძებნა მიმოხილვები მაყურებლის გარეშე.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
